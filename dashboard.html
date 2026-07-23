@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard & Manajemen - SAKWAYAHE NGOPI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #0a261c; color: #ffffff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar-custom { background-color: #0f382a; border-bottom: 2px solid #1a5944; }
+        .card-custom { background-color: #0f382a; border: 1px solid #1a5944; border-radius: 12px; }
+        .table-custom { color: #ffffff; }
+        .table-custom th { background-color: #154737 !important; color: #ffc107; border-color: #1a5944; }
+        .table-custom td { background-color: #0f382a !important; color: #ffffff; border-color: #1a5944; vertical-align: middle; }
+        .badge-status { font-size: 0.85rem; padding: 6px 12px; }
+        .nav-pills .nav-link { color: #fff; background-color: #0f382a; border: 1px solid #1a5944; margin-right: 8px; font-weight: 600; }
+        .nav-pills .nav-link.active { background-color: #ffc107; color: #0a261c; border-color: #ffc107; }
+        .img-menu { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; background: #fff; }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR DASHBOARD -->
+<nav class="navbar navbar-custom navbar-dark py-3 mb-4">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold text-warning" href="#">
+            <i class="fa-solid fa-gauge-high me-2"></i> Dashboard & Manajemen - SAKWAYAHE NGOPI
+        </a>
+        <div class="d-flex gap-2 align-items-center">
+            <!-- STATUS PRINTER HEADER -->
+            <button class="btn btn-outline-info btn-sm" id="badgeHeaderPrinter">
+                <i class="fa-solid fa-bluetooth me-1"></i> <span id="labelStatusPrinter">Printer Belum Terhubung</span>
+            </button>
+
+            <button class="btn btn-outline-warning btn-sm" onclick="aktifkanAudioManual()">
+                <i class="fa-solid fa-volume-high me-1"></i> Aktifkan Suara
+            </button>
+            <a href="index.html" target="_blank" class="btn btn-warning btn-sm fw-bold">
+                <i class="fa-solid fa-external-link-alt me-1"></i> Buka Halaman Order
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid px-4 mb-5">
+    
+    <!-- MENU NAVIGASI TAB UTAMA -->
+    <ul class="nav nav-pills mb-4" id="pills-tab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-order-btn" data-bs-toggle="pill" data-bs-target="#tab-order" type="button" role="tab">
+                <i class="fa-solid fa-bell me-2"></i> Live Orderan Masuk
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-menu-btn" data-bs-toggle="pill" data-bs-target="#tab-menu" type="button" role="tab" onclick="muatDaftarMenu()">
+                <i class="fa-solid fa-utensils me-2"></i> Pengelolaan Menu
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-keuangan-btn" data-bs-toggle="pill" data-bs-target="#tab-keuangan" type="button" role="tab" onclick="muatLaporanKeuangan()">
+                <i class="fa-solid fa-wallet me-2"></i> Pendapatan (Tunai & Non-Tunai)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-printer-btn" data-bs-toggle="pill" data-bs-target="#tab-printer" type="button" role="tab">
+                <i class="fa-solid fa-print me-2"></i> Pengaturan Printer & Struk
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="pills-tabContent">
+        
+        <!-- 1. TAB LIVE ORDERAN MASUK -->
+        <div class="tab-pane fade show active" id="tab-order" role="tabpanel">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card card-custom p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="text-white-50 small mb-1">Total Pesanan Masuk</p>
+                                <h3 class="fw-bold text-warning mb-0" id="statTotalOrder">0</h3>
+                            </div>
+                            <div class="fs-1 text-warning opacity-50"><i class="fa-solid fa-receipt"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card card-custom p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="text-white-50 small mb-1">Pendapatan Total</p>
+                                <h3 class="fw-bold text-success mb-0" id="statPendapatan">Rp 0</h3>
+                            </div>
+                            <div class="fs-1 text-success opacity-50"><i class="fa-solid fa-wallet"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card card-custom p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="text-white-50 small mb-1">Status Sistem Live</p>
+                                <h5 class="fw-bold text-info mb-0 mt-2"><i class="fa-solid fa-circle-check me-1"></i> Real-time Aktif</h5>
+                            </div>
+                            <div class="fs-1 text-info opacity-50"><i class="fa-solid fa-tower-broadcast"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-custom p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-warning m-0"><i class="fa-solid fa-list-check me-2"></i> Daftar Pesanan Masuk</h5>
+                    <button class="btn btn-outline-danger btn-sm" onclick="hapusSemuaRiwayat()">
+                        <i class="fa-solid fa-trash me-1"></i> Bersihkan Riwayat
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-custom table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Waktu / ID Order</th>
+                                <th>Nama Pemesan</th>
+                                <th>Meja</th>
+                                <th>Detail Menu & Item</th>
+                                <th>Total Tagihan</th>
+                                <th>Pembayaran</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-riwayat-pesanan">
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-white-50">Belum ada pesanan masuk.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. TAB PENGELOLAAN MENU -->
+        <div class="tab-pane fade" id="tab-menu" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card card-custom p-4">
+                        <h5 class="fw-bold text-warning mb-3" id="formTitle"><i class="fa-solid fa-plus-circle me-2"></i> Tambah Menu Baru</h5>
+                        <form id="formMenu" onsubmit="simpanMenu(event)">
+                            <input type="hidden" id="editIndex" value="">
+                            <input type="hidden" id="imgOld" value="">
+                            
+                            <div class="mb-3">
+                                <label class="form-label small">Nama Menu</label>
+                                <input type="text" class="form-control bg-dark text-white border-secondary" id="namaMenu" placeholder="Contoh: Kopi Tubruk Spesial" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small">Kategori</label>
+                                <select class="form-select bg-dark text-white border-secondary" id="kategoriMenu" required>
+                                    <option value="Kopi">Kopi</option>
+                                    <option value="Non Kopi">Non Kopi</option>
+                                    <option value="Makanan">Makanan</option>
+                                    <option value="Cemilan">Cemilan</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small">Harga (Rp)</label>
+                                <input type="number" class="form-control bg-dark text-white border-secondary" id="hargaMenu" placeholder="Contoh: 10000" min="0" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small">Upload File Gambar Menu</label>
+                                <input type="file" class="form-control bg-dark text-white border-secondary" id="fileImgMenu" accept="image/*">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small">Status Stok</label>
+                                <select class="form-select bg-dark text-white border-secondary" id="stokMenu">
+                                    <option value="Tersedia">Tersedia</option>
+                                    <option value="Habis">Habis</option>
+                                </select>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-warning fw-bold w-100" id="btnSimpan">Simpan Menu</button>
+                                <button type="button" class="btn btn-secondary w-50 d-none" id="btnBatal" onclick="resetFormMenu()">Batal</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="card card-custom p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-warning m-0"><i class="fa-solid fa-utensils me-2"></i> Daftar Menu Tersedia</h5>
+                            <button class="btn btn-outline-danger btn-sm" onclick="resetKeMenuDefault()">
+                                <i class="fa-solid fa-rotate-right me-1"></i> Reset Default
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-custom table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Foto</th>
+                                        <th>Nama Menu</th>
+                                        <th>Kategori</th>
+                                        <th>Harga</th>
+                                        <th>Stok</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabelDaftarMenu"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. TAB PENDAPATAN (TUNAI & NON-TUNAI) -->
+        <div class="tab-pane fade" id="tab-keuangan" role="tabpanel">
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="card card-custom p-4 border-success">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="text-white-50 mb-1"><i class="fa-solid fa-money-bill-wave me-1 text-success"></i> Total Pendapatan Tunai (Cash)</p>
+                                <h3 class="fw-bold text-success mb-0" id="lapPendapatanTunai">Rp 0</h3>
+                            </div>
+                            <div class="fs-1 text-success opacity-50"><i class="fa-solid fa-cash-register"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card card-custom p-4 border-info">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="text-white-50 mb-1"><i class="fa-solid fa-qrcode me-1 text-info"></i> Total Pendapatan Non-Tunai (QRIS)</p>
+                                <h3 class="fw-bold text-info mb-0" id="lapPendapatanNonTunai">Rp 0</h3>
+                            </div>
+                            <div class="fs-1 text-info opacity-50"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-custom p-4">
+                <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-file-invoice-dollar me-2"></i> Rincian Transaksi Masuk</h5>
+                <div class="table-responsive">
+                    <table class="table table-custom table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>ID Order</th>
+                                <th>Waktu</th>
+                                <th>Nama Pemesan</th>
+                                <th>Metode Pembayaran</th>
+                                <th>Jumlah Tagihan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelLaporanKeuangan">
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-white-50">Belum ada data transaksi.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. TAB PENGATURAN PRINTER BLUETOOTH & STRUK -->
+        <div class="tab-pane fade" id="tab-printer" role="tabpanel">
+            <div class="row g-4">
+                <!-- Kolom Kiri: Koneksi & Auto Print -->
+                <div class="col-md-5">
+                    <div class="card card-custom p-4 h-100 shadow">
+                        <h4 class="fw-bold text-warning mb-3"><i class="fa-solid fa-bluetooth me-2"></i> Perangkat Printer</h4>
+                        <p class="text-white-50 small mb-4">Hubungkan perangkat printer thermal Bluetooth POS (Lebar Kertas 58mm).</p>
+                        
+                        <div class="mb-4 p-3 rounded bg-dark border border-secondary">
+                            <label class="form-label small text-white-50 d-block mb-1">Status Perangkat Saat Ini:</label>
+                            <h5 id="infoStatusPrinterDetail" class="fw-bold text-info mb-0"><i class="fa-solid fa-circle-xmark me-1 text-danger"></i> Belum Terhubung</h5>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small text-white-50">Ukuran Kertas Thermal</label>
+                            <select class="form-select bg-dark text-white border-secondary" id="settingLebarKertas">
+                                <option value="58mm">58 mm (Standard Mobile Printer)</option>
+                                <option value="80mm">80 mm (Printer Besar)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check form-switch p-3 rounded bg-dark border border-secondary">
+                                <input class="form-check-input ms-0 me-2" type="checkbox" id="autoPrintToggle" style="transform: scale(1.2);">
+                                <label class="form-check-label text-white fw-bold ms-2" for="autoPrintToggle">Auto-Print Pesanan Masuk</label>
+                                <small class="d-block text-white-50 mt-1 ms-4">Cetak otomatis saat pesanan baru diterima.</small>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-auto">
+                            <button class="btn btn-warning fw-bold py-2" onclick="hubungkanPrinterBluetooth()">
+                                <i class="fa-solid fa-bluetooth me-2"></i> Hubungkan/Ganti Printer
+                            </button>
+                            <button class="btn btn-outline-info fw-bold py-2" onclick="testCetakPrinter()">
+                                <i class="fa-solid fa-file-lines me-2"></i> Test Cetak Struk Uji
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Pengaturan Header, Footer & Logo Struk -->
+                <div class="col-md-7">
+                    <div class="card card-custom p-4 shadow">
+                        <h4 class="fw-bold text-warning mb-3"><i class="fa-solid fa-receipt me-2"></i> Kustomisasi Struk (58mm)</h4>
+                        <p class="text-white-50 small mb-4">Atur teks header atas, footer bawah, dan logo toko yang akan tercetak di struk thermal.</p>
+                        
+                        <form id="formPengaturanStruk" onsubmit="simpanPengaturanStruk(event)">
+                            <div class="mb-3">
+                                <label class="form-label small">Teks Header Baris 1 (Nama Toko/Kedai)</label>
+                                <input type="text" class="form-control bg-dark text-white border-secondary" id="headerToko1" placeholder="Contoh: SAKWAYAHE NGOPI" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small">Teks Header Baris 2 (Slogan / Alamat Singkat)</label>
+                                <input type="text" class="form-control bg-dark text-white border-secondary" id="headerToko2" placeholder="Contoh: Pekalongan, Jawa Tengah">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small">Upload Logo Toko (Opsional / Format Hitam Putih / Monokrom)</label>
+                                <input type="file" class="form-control bg-dark text-white border-secondary" id="fileLogoStruk" accept="image/*">
+                                <input type="hidden" id="logoStrukBase64" value="">
+                                <div class="mt-2 text-center" id="previewLogoContainer">
+                                    <!-- Preview Logo Akan Muncul Disini -->
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small">Teks Footer Bawah (Pesan Penutup)</label>
+                                <textarea class="form-control bg-dark text-white border-secondary" id="footerStruk" rows="2" placeholder="Contoh: Terima Kasih! Kunjungi Kami Kembali">Terima Kasih Atas Kunjungan Anda!</textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-warning fw-bold w-100 py-2">
+                                <i class="fa-solid fa-floppy-disk me-2"></i> Simpan Pengaturan Struk
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL BUKTI QRIS -->
+<div class="modal fade" id="modalBuktiQRIS" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white border-secondary p-3">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title fw-bold text-warning"><i class="fa-solid fa-image me-2"></i> Bukti Transfer QRIS</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center py-3">
+                <img id="imgBuktiModal" src="" alt="Bukti Transfer" class="img-fluid rounded shadow" style="max-height: 400px; background: #fff;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let modalBuktiInstance;
+    let jumlahPesananSebelumnya = 0;
+    let bluetoothDevice = null;
+    let bluetoothCharacteristic = null;
+
+    document.addEventListener("DOMContentLoaded", function() {
+        modalBuktiInstance = new bootstrap.Modal(document.getElementById('modalBuktiQRIS'));
+        
+        inisialisasiAmanLocalStorage();
+        muatPengaturanStruk();
+        loadRiwayatPesanan(true);
+        muatDaftarMenu();
+
+        setInterval(() => {
+            loadRiwayatPesanan(false);
+        }, 2000);
+    });
+
+    function inisialisasiAmanLocalStorage() {
+        let menu = JSON.parse(localStorage.getItem('daftar_menu_sakwayahe'));
+        if (!menu || !Array.isArray(menu) || menu.length === 0) {
+            const menuDefault = [
+                { id: 1, nama: "Kopi Tubruk Sakwayahe", kategori: "Kopi", harga: 8000, stok: "Tersedia", img: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=500&q=80" },
+                { id: 2, nama: "Es Kopi Susu Gula Aren", kategori: "Kopi", harga: 15000, stok: "Tersedia", img: "https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=500&q=80" },
+                { id: 3, nama: "Teh Tarik Rempah", kategori: "Non Kopi", harga: 10000, stok: "Tersedia", img: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=500&q=80" }
+            ];
+            localStorage.setItem('daftar_menu_sakwayahe', JSON.stringify(menuDefault));
+        }
+
+        // Pengaturan struk default jika belum ada
+        if (!localStorage.getItem('setting_struk_sakwayahe')) {
+            const defaultStruk = {
+                header1: "SAKWAYAHE NGOPI",
+                header2: "Pekalongan, Jawa Tengah",
+                footer: "Terima Kasih Atas Kunjungan Anda!",
+                logo: "",
+                lebarKertas: "58mm"
+            };
+            localStorage.setItem('setting_struk_sakwayahe', JSON.stringify(defaultStruk));
+        }
+    }
+
+    // --- PENGATURAN STRUK & LOGO ---
+    function muatPengaturanStruk() {
+        let config = JSON.parse(localStorage.getItem('setting_struk_sakwayahe'));
+        if (!config) return;
+
+        document.getElementById('headerToko1').value = config.header1 || "";
+        document.getElementById('headerToko2').value = config.header2 || "";
+        document.getElementById('footerStruk').value = config.footer || "";
+        document.getElementById('settingLebarKertas').value = config.lebarKertas || "58mm";
+        document.getElementById('logoStrukBase64').value = config.logo || "";
+
+        if (config.logo) {
+            document.getElementById('previewLogoContainer').innerHTML = `<img src="${config.logo}" alt="Logo Preview" class="img-thumbnail mt-2" style="max-height: 80px; background:#fff;">`;
+        }
+    }
+
+    function simpanPengaturanStruk(event) {
+        event.preventDefault();
+        let header1 = document.getElementById('headerToko1').value;
+        let header2 = document.getElementById('headerToko2').value;
+        let footer = document.getElementById('footerStruk').value;
+        let lebarKertas = document.getElementById('settingLebarKertas').value;
+        let logoBase64 = document.getElementById('logoStrukBase64').value;
+        let fileInput = document.getElementById('fileLogoStruk');
+
+        function simpanKeStorage(finalLogo) {
+            let configData = {
+                header1,
+                header2,
+                footer,
+                lebarKertas,
+                logo: finalLogo
+            };
+            localStorage.setItem('setting_struk_sakwayahe', JSON.stringify(configData));
+            alert("Pengaturan struk berhasil disimpan!");
+            muatPengaturanStruk();
+        }
+
+        if (fileInput.files && fileInput.files[0]) {
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                // Kompres / resize sederhana untuk gambar logo struk 58mm
+                let img = new Image();
+                img.src = e.target.result;
+                img.onload = function() {
+                    let canvas = document.createElement('canvas');
+                    let ctx = canvas.getContext('2d');
+                    let maxW = 160; // Ukuran optimal untuk lebar thermal 58mm (~384 dots)
+                    let scale = maxW / img.width;
+                    canvas.width = maxW;
+                    canvas.height = img.height * scale;
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    let compressedBase64 = canvas.toDataURL('image/png');
+                    document.getElementById('logoStrukBase64').value = compressedBase64;
+                    simpanKeStorage(compressedBase64);
+                }
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        } else {
+            simpanKeStorage(logoBase64);
+        }
+    }
+
+    // --- INTEGRASI PRINTER BLUETOOTH WEB API ---
+    async function hubungkanPrinterBluetooth() {
+        if (!navigator.bluetooth) {
+            alert("Browser Anda tidak mendukung Web Bluetooth (Gunakan Google Chrome / Edge terbaru).");
+            return;
+        }
+        try {
+            document.getElementById('labelStatusPrinter').innerText = "Mencari Printer...";
+            document.getElementById('infoStatusPrinterDetail').innerHTML = `<i class="fa-solid fa-spinner fa-spin me-1 text-warning"></i> Mencari perangkat Bluetooth...`;
+            
+            bluetoothDevice = await navigator.bluetooth.requestDevice({
+                acceptAllDevices: true,
+                optionalServices: [
+                    '000018f0-0000-1000-8000-00805f9b34fb', 
+                    'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+                    '49535343-fe7d-4ae5-8fa9-9fafd205e455'
+                ]
+            });
+
+            const server = await bluetoothDevice.gatt.connect();
+            const services = await server.getPrimaryServices();
+            
+            for (const service of services) {
+                const characteristics = await service.getCharacteristics();
+                for (const char of characteristics) {
+                    if (char.properties.write || char.properties.writeWithoutResponse) {
+                        bluetoothCharacteristic = char;
+                        break;
+                    }
+                }
+                if (bluetoothCharacteristic) break;
+            }
+
+            if (bluetoothCharacteristic) {
+                let namaPrinter = bluetoothDevice.name || "Printer Terhubung";
+                document.getElementById('labelStatusPrinter').innerText = namaPrinter;
+                document.getElementById('infoStatusPrinterDetail').innerHTML = `<i class="fa-solid fa-circle-check me-1 text-success"></i> Terhubung ke: <b>${namaPrinter}</b>`;
+                alert("Printer Bluetooth berhasil terhubung!");
+            } else {
+                alert("Gagal menemukan jalur tulis (characteristic) pada printer.");
+                document.getElementById('labelStatusPrinter').innerText = "Printer Belum Terhubung";
+                document.getElementById('infoStatusPrinterDetail').innerHTML = `<i class="fa-solid fa-circle-xmark me-1 text-danger"></i> Gagal Mendapatkan Jalur Komunikasi`;
+            }
+        } catch (error) {
+            console.log("Koneksi printer dibatalkan/gagal:", error);
+            document.getElementById('labelStatusPrinter').innerText = "Printer Belum Terhubung";
+            document.getElementById('infoStatusPrinterDetail').innerHTML = `<i class="fa-solid fa-circle-xmark me-1 text-danger"></i> Belum Terhubung`;
+            alert("Koneksi printer gagal atau dibatalkan.");
+        }
+    }
+
+    // Fungsionalitas Cetak Gambar Bitmap (Logo) pada Thermal ESC/POS
+    async function cetakGambar(base64Uri) {
+        if (!bluetoothCharacteristic || !base64Uri) return;
+        return new Promise((resolve) => {
+            let img = new Image();
+            img.src = base64Uri;
+            img.onload = async function() {
+                let canvas = document.createElement('canvas');
+                let ctx = canvas.getContext('2d');
+                let width = 384; // Lebar standar printer thermal 58mm
+                let height = Math.floor((img.height * width) / img.width);
+                canvas.width = width;
+                canvas.height = height;
+                
+                ctx.fillStyle = "#FFFFFF";
+                ctx.fillRect(0, 0, width, height);
+                ctx.drawImage(img, 0, 0, width, height);
+
+                let imgData = ctx.getImageData(0, 0, width, height);
+                let pixels = imgData.data;
+                
+                // Ubah ke format monokrom (bit-image esc/pos)
+                let bytes = [];
+                let lineBytes = width / 8;
+                
+                let ESC = '\x1B';
+                let GS = '\x1D';
+
+                // Center align image
+                await kirimRawData(ESC + 'a' + '\x01');
+
+                // Header perintah raster bit image ESC/v *
+                let header = [0x1D, 0x76, 0x30, 0x0, lineBytes & 0xFF, (lineBytes >> 8) & 0xFF, height & 0xFF, (height >> 8) & 0xFF];
+                for (let b of header) bytes.push(b);
+
+                for (let y = 0; y < height; y++) {
+                    for (let x = 0; x < lineBytes; x++) {
+                        let byteVal = 0;
+                        for (let bit = 0; bit < 8; bit++) {
+                            let pixelX = x * 8 + bit;
+                            if (pixelX < width) {
+                                let idx = (y * width + pixelX) * 4;
+                                let avg = (pixels[idx] + pixels[idx+1] + pixels[idx+2]) / 3;
+                                if (avg < 128) { // Hitam
+                                    byteVal |= (1 << (7 - bit));
+                                }
+                            }
+                        }
+                        bytes.push(byteVal);
+                    }
+                }
+
+                await kirimRawData(new Uint8Array(bytes));
+                resolve();
+            }
+        });
+    }
+
+    async function kirimRawData(data) {
+        if (!bluetoothCharacteristic) return;
+        let dataArray = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+        const maxChunk = 512;
+        for (let i = 0; i < dataArray.length; i += maxChunk) {
+            let chunk = dataArray.slice(i, i + maxChunk);
+            await bluetoothCharacteristic.writeValue(chunk);
+        }
+    }
+
+    // TEST CETAK PRINTER
+    async function testCetakPrinter() {
+        if (!bluetoothCharacteristic) {
+            alert("Printer Bluetooth belum terhubung! Silakan hubungkan terlebih dahulu.");
+            return;
+        }
+        try {
+            let config = JSON.parse(localStorage.getItem('setting_struk_sakwayahe')) || {};
+            let ESC = '\x1B';
+            let GS = '\x1D';
+            
+            if (config.logo) {
+                await cetakGambar(config.logo);
+            }
+
+            let perintah = '';
+            perintah += ESC + '@';
+            perintah += ESC + 'a' + '\x01';
+            perintah += ESC + '!' + '\x38';
+            perintah += (config.header1 || "SAKWAYAHE NGOPI") + "\n";
+            perintah += ESC + '!' + '\x00';
+            perintah += (config.header2 || "Pekalongan, Jawa Tengah") + "\n";
+            perintah += "--------------------------------\n";
+            perintah += "TEST KONEKSI PRINTER BERHASIL\n";
+            perintah += "Lebar Kertas: " + (config.lebarKertas || "58mm") + "\n";
+            perintah += "--------------------------------\n";
+            perintah += (config.footer || "Terima Kasih!") + "\n\n\n";
+            perintah += GS + 'V' + '\x41' + '\x03';
+
+            await kirimRawData(perintah);
+            alert("Perintah test cetak berhasil dikirim ke printer!");
+        } catch (err) {
+            console.error("Gagal melakukan test cetak:", err);
+            alert("Gagal mencetak: " + err.message);
+        }
+    }
+
+    // FUNGSI 1: CETAK KHUSUS DAPUR
+    async function cetakStrukDapur(pesanan) {
+        if (!bluetoothCharacteristic) return;
+        try {
+            let ESC = '\x1B';
+            let GS = '\x1D';
+            
+            let perintah = '';
+            perintah += ESC + '@';
+            perintah += ESC + 'a' + '\x01';
+            perintah += ESC + '!' + '\x38';
+            perintah += "[ TIKET DAPUR ]\n";
+            perintah += ESC + '!' + '\x00';
+            perintah += "--------------------------------\n";
+            perintah += ESC + 'a' + '\x00';
+            perintah += `Pelanggan : ${pesanan.nama}\n`;
+            perintah += `Tempat    : ${pesanan.meja}\n`;
+            perintah += `Waktu     : ${pesanan.tanggal}\n`;
+            perintah += "--------------------------------\n";
+            perintah += "DAFTAR PESANAN:\n";
+            
+            pesanan.items.forEach(item => {
+                perintah += `- ${item.nama} (${item.qty}x)\n`;
+            });
+
+            perintah += "--------------------------------\n\n\n";
+            perintah += GS + 'V' + '\x41' + '\x03';
+
+            await kirimRawData(perintah);
+        } catch (err) {
+            console.error("Gagal mencetak tiket dapur:", err);
+        }
+    }
+
+    // FUNGSI 2: CETAK STRUK PEMBAYARAN LUNAS (DENGAN HEADER, LOGO & FOOTER KUSTOM)
+    async function cetakStrukLunas(pesanan) {
+        if (!bluetoothCharacteristic) return;
+        try {
+            let config = JSON.parse(localStorage.getItem('setting_struk_sakwayahe')) || {};
+            let ESC = '\x1B';
+            let GS = '\x1D';
+            
+            if (config.logo) {
+                await cetakGambar(config.logo);
+            }
+
+            let perintah = '';
+            perintah += ESC + '@';
+            perintah += ESC + 'a' + '\x01';
+            
+            perintah += ESC + '!' + '\x38';
+            perintah += (config.header1 || "SAKWAYAHE NGOPI") + "\n";
+            perintah += ESC + '!' + '\x00';
+            perintah += (config.header2 || "Pekalongan, Jawa Tengah") + "\n";
+            perintah += "--------------------------------\n";
+            
+            perintah += ESC + 'a' + '\x00';
+            perintah += `ID Order : ${pesanan.id}\n`;
+            perintah += `Waktu    : ${pesanan.tanggal}\n`;
+            perintah += `Pemesan  : ${pesanan.nama}\n`;
+            perintah += `Meja     : ${pesanan.meja}\n`;
+            perintah += `Metode   : ${pesanan.metode}\n`;
+            perintah += "--------------------------------\n";
+            perintah += "RINCIAN ITEM:\n";
+            
+            pesanan.items.forEach(item => {
+                let subTotal = item.harga * item.qty;
+                perintah += `- ${item.nama}\n`;
+                perintah += `  ${item.qty}x @${item.harga.toLocaleString('id-ID')} = Rp ${subTotal.toLocaleString('id-ID')}\n`;
+            });
+
+            perintah += "--------------------------------\n";
+            perintah += ESC + '!' + '\x10';
+            perintah += `TOTAL TAGIHAN: Rp ${pesanan.total.toLocaleString('id-ID')}\n`;
+            perintah += ESC + '!' + '\x00';
+            
+            perintah += ESC + 'a' + '\x01';
+            perintah += "--------------------------------\n";
+            perintah += ESC + '!' + '\x20';
+            perintah += "** L U N A S **\n";
+            perintah += ESC + '!' + '\x00';
+            perintah += "--------------------------------\n";
+            perintah += (config.footer || "Terima Kasih Atas Kunjungan Anda!") + "\n\n\n";
+            perintah += GS + 'V' + '\x41' + '\x03';
+
+            await kirimRawData(perintah);
+        } catch (err) {
+            console.error("Gagal mencetak struk lunas:", err);
+        }
+    }
+
+    // Suara Notifikasi
+    function bunyiNotifikasi() {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            for (let i = 0; i < 16; i++) {
+                let startTime = audioCtx.currentTime + (i * 0.18); 
+                let osc = audioCtx.createOscillator();
+                let gainNode = audioCtx.createGain();
+
+                osc.type = 'sine';
+                if (i % 2 === 0) {
+                    osc.frequency.setValueAtTime(659.25, startTime);
+                    osc.frequency.setValueAtTime(880.00, startTime + 0.08);
+                } else {
+                    osc.frequency.setValueAtTime(523.25, startTime);
+                    osc.frequency.setValueAtTime(783.99, startTime + 0.08);
+                }
+
+                gainNode.gain.setValueAtTime(0.25, startTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + 0.15);
+
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                osc.start(startTime);
+                osc.stop(startTime + 0.15);
+            }
+        } catch (e) {}
+    }
+
+    function aktifkanAudioManual() {
+        bunyiNotifikasi();
+        alert("Audio notifikasi aktif!");
+    }
+
+    // 1. LIVE ORDERAN MASUK
+    function loadRiwayatPesanan(isInitial) {
+        let riwayat = JSON.parse(localStorage.getItem('riwayat_pesanan_sakwayahe')) || [];
+        const tbody = document.getElementById('tabel-riwayat-pesanan');
+        
+        if (!isInitial && riwayat.length > jumlahPesananSebelumnya) {
+            bunyiNotifikasi();
+            
+            let autoPrintCheck = document.getElementById('autoPrintToggle').checked;
+            if (autoPrintCheck && riwayat.length > 0) {
+                let pesananTerbaru = riwayat[riwayat.length - 1];
+                let isCash = pesananTerbaru.metode.toLowerCase().includes('cash');
+                
+                if (isCash) {
+                    cetakStrukDapur(pesananTerbaru);
+                } else {
+                    cetakStrukDapur(pesananTerbaru);
+                    cetakStrukLunas(pesananTerbaru);
+                }
+            }
+        }
+        jumlahPesananSebelumnya = riwayat.length;
+
+        document.getElementById('statTotalOrder').innerText = riwayat.length;
+        let totalPendapatan = riwayat.reduce((sum, item) => sum + item.total, 0);
+        document.getElementById('statPendapatan').innerText = `Rp ${totalPendapatan.toLocaleString('id-ID')}`;
+
+        tbody.innerHTML = '';
+        if (riwayat.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-white-50">Belum ada pesanan masuk.</td></tr>`;
+            return;
+        }
+
+        riwayat.forEach((pesanan, index) => {
+            let listItemsHtml = '';
+            pesanan.items.forEach(item => {
+                listItemsHtml += `<div>• ${item.nama} <span class="text-warning">(${item.qty}x)</span></div>`;
+            });
+
+            let metodeBadge = pesanan.metode.toLowerCase().includes('qris') 
+                ? `<span class="badge bg-success badge-status"><i class="fa-solid fa-qrcode me-1"></i> ${pesanan.metode}</span>`
+                : `<span class="badge bg-secondary badge-status"><i class="fa-solid fa-money-bill-wave me-1"></i> ${pesanan.metode}</span>`;
+
+            let tombolBukti = pesanan.bukti 
+                ? `<button class="btn btn-outline-info btn-sm mt-1 w-100" onclick="lihatBukti('${pesanan.bukti}')"><i class="fa-solid fa-image me-1"></i> Lihat Bukti</button>` 
+                : '';
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>
+                        <span class="fw-bold text-warning">${pesanan.id}</span><br>
+                        <small class="text-white-50">${pesanan.tanggal}</small>
+                    </td>
+                    <td class="fw-bold">${pesanan.nama}</td>
+                    <td><span class="badge bg-dark border border-secondary">${pesanan.meja}</span></td>
+                    <td class="small">${listItemsHtml}</td>
+                    <td class="fw-bold text-warning">Rp ${pesanan.total.toLocaleString('id-ID')}</td>
+                    <td>${metodeBadge} ${tombolBukti}</td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <button class="btn btn-outline-warning btn-sm" onclick='cetakStrukDapur(${JSON.stringify(pesanan)})' title="Cetak Dapur">
+                                <i class="fa-solid fa-utensils"></i> Dapur
+                            </button>
+                            <button class="btn btn-warning btn-sm" onclick='cetakStrukLunas(${JSON.stringify(pesanan)})' title="Cetak Lunas">
+                                <i class="fa-solid fa-print"></i> Lunas
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="hapusPesanan(${index})" title="Hapus">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+        });
+    }
+
+    function lihatBukti(base64Image) {
+        document.getElementById('imgBuktiModal').src = base64Image;
+        modalBuktiInstance.show();
+    }
+
+    function hapusPesanan(index) {
+        if (confirm('Yakin ingin menghapus pesanan ini?')) {
+            let riwayat = JSON.parse(localStorage.getItem('riwayat_pesanan_sakwayahe')) || [];
+            riwayat.splice(index, 1);
+            localStorage.setItem('riwayat_pesanan_sakwayahe', JSON.stringify(riwayat));
+            loadRiwayatPesanan(true);
+        }
+    }
+
+    function hapusSemuaRiwayat() {
+        if (confirm('Yakin ingin menghapus seluruh riwayat pesanan?')) {
+            localStorage.removeItem('riwayat_pesanan_sakwayahe');
+            loadRiwayatPesanan(true);
+        }
+    }
+
+    // 2. PENGELOLAAN MENU
+    function muatDaftarMenu() {
+        let daftarMenu = JSON.parse(localStorage.getItem('daftar_menu_sakwayahe')) || [];
+        const tbody = document.getElementById('tabelDaftarMenu');
+        tbody.innerHTML = '';
+
+        if (daftarMenu.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-white-50">Belum ada menu.</td></tr>`;
+            return;
+        }
+
+        daftarMenu.forEach((menu, index) => {
+            let badgeStok = menu.stok === 'Tersedia' ? `<span class="badge bg-success">Tersedia</span>` : `<span class="badge bg-danger">Habis</span>`;
+            let kat = menu.kategori || menu.kategory || 'Kopi';
+            tbody.innerHTML += `
+                <tr>
+                    <td><img src="${menu.img}" class="img-menu" alt="" onerror="this.src='https://via.placeholder.com/50'"></td>
+                    <td class="fw-bold">${menu.nama}</td>
+                    <td><span class="badge bg-dark border border-secondary">${kat}</span></td>
+                    <td class="text-warning fw-bold">Rp ${Number(menu.harga).toLocaleString('id-ID')}</td>
+                    <td>${badgeStok}</td>
+                    <td>
+                        <button class="btn btn-sm btn-info me-1" onclick="editMenu(${index})"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn btn-sm btn-danger" onclick="hapusMenu(${index})"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
+        });
+    }
+
+    function simpanMenu(event) {
+        event.preventDefault();
+        let daftarMenu = JSON.parse(localStorage.getItem('daftar_menu_sakwayahe')) || [];
+        let indexEdit = document.getElementById('editIndex').value;
+        let nama = document.getElementById('namaMenu').value.trim();
+        let kategori = document.getElementById('kategoriMenu').value;
+        let harga = Number(document.getElementById('hargaMenu').value);
+        let stok = document.getElementById('stokMenu').value;
+        let imgOld = document.getElementById('imgOld').value;
+        let fileInput = document.getElementById('fileImgMenu');
+
+        function prosesSimpan(finalImg) {
+            let dataMenu = { 
+                id: (indexEdit === "" || indexEdit === null) ? Date.now() : (daftarMenu[indexEdit].id || Date.now()), 
+                nama, 
+                kategori, 
+                harga, 
+                stok, 
+                img: finalImg || 'https://via.placeholder.com/50' 
+            };
+
+            if (indexEdit === "" || indexEdit === null || indexEdit === undefined) {
+                daftarMenu.push(dataMenu);
+            } else {
+                let idx = parseInt(indexEdit);
+                daftarMenu[idx] = dataMenu;
+            }
+
+            localStorage.setItem('daftar_menu_sakwayahe', JSON.stringify(daftarMenu));
+            muatDaftarMenu();
+            resetFormMenu();
+            alert("Menu berhasil diperbarui!");
+        }
+
+        if (fileInput.files && fileInput.files[0]) {
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                prosesSimpan(e.target.result);
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        } else {
+            prosesSimpan(imgOld);
+        }
+    }
+
+    function editMenu(index) {
+        let daftarMenu = JSON.parse(localStorage.getItem('daftar_menu_sakwayahe')) || [];
+        let menu = daftarMenu[index];
+        if (!menu) return;
+
+        document.getElementById('editIndex').value = index;
+        document.getElementById('namaMenu').value = menu.nama;
+        document.getElementById('kategoriMenu').value = menu.kategori || menu.kategory || 'Kopi';
+        document.getElementById('hargaMenu').value = menu.harga;
+        document.getElementById('stokMenu').value = menu.stok;
+        document.getElementById('imgOld').value = menu.img || '';
+        document.getElementById('fileImgMenu').value = "";
+
+        document.getElementById('formTitle').innerHTML = `<i class="fa-solid fa-pen-to-square me-2"></i> Edit Menu`;
+        document.getElementById('btnSimpan').innerText = `Update Perubahan`;
+        document.getElementById('btnBatal').classList.remove('d-none');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormMenu() {
+        document.getElementById('formMenu').reset();
+        document.getElementById('editIndex').value = "";
+        document.getElementById('imgOld').value = "";
+        document.getElementById('formTitle').innerHTML = `<i class="fa-solid fa-plus-circle me-2"></i> Tambah Menu Baru`;
+        document.getElementById('btnSimpan').innerText = `Simpan Menu`;
+        document.getElementById('btnBatal').classList.add('d-none');
+    }
+
+    function hapusMenu(index) {
+        if (confirm("Yakin ingin menghapus menu ini?")) {
+            let daftarMenu = JSON.parse(localStorage.getItem('daftar_menu_sakwayahe')) || [];
+            daftarMenu.splice(index, 1);
+            localStorage.setItem('daftar_menu_sakwayahe', JSON.stringify(daftarMenu));
+            muatDaftarMenu();
+            resetFormMenu();
+        }
+    }
+
+    function resetKeMenuDefault() {
+        if (confirm("Reset ulang menu ke default?")) {
+            localStorage.removeItem('daftar_menu_sakwayahe');
+            inisialisasiAmanLocalStorage();
+            muatDaftarMenu();
+            resetFormMenu();
+            alert("Menu berhasil direset ke default.");
+        }
+    }
+
+    // 3. LAPORAN KEUANGAN
+    function muatLaporanKeuangan() {
+        let riwayat = JSON.parse(localStorage.getItem('riwayat_pesanan_sakwayahe')) || [];
+        const tbody = document.getElementById('tabelLaporanKeuangan');
+        tbody.innerHTML = '';
+
+        let totalTunai = 0;
+        let totalNonTunai = 0;
+
+        if (riwayat.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-white-50">Belum ada data transaksi.</td></tr>`;
+            document.getElementById('lapPendapatanTunai').innerText = `Rp 0`;
+            document.getElementById('lapPendapatanNonTunai').innerText = `Rp 0`;
+            return;
+        }
+
+        riwayat.forEach(pesanan => {
+            let isQris = pesanan.metode.toLowerCase().includes('qris');
+            if (isQris) {
+                totalNonTunai += pesanan.total;
+            } else {
+                totalTunai += pesanan.total;
+            }
+
+            let metodeBadge = isQris 
+                ? `<span class="badge bg-success"><i class="fa-solid fa-qrcode me-1"></i> ${pesanan.metode}</span>` 
+                : `<span class="badge bg-secondary"><i class="fa-solid fa-money-bill-wave me-1"></i> ${pesanan.metode}</span>`;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td class="fw-bold text-warning">${pesanan.id}</td>
+                    <td><small class="text-white-50">${pesanan.tanggal}</small></td>
+                    <td class="fw-bold">${pesanan.nama}</td>
+                    <td>${metodeBadge}</td>
+                    <td class="fw-bold text-warning">Rp ${pesanan.total.toLocaleString('id-ID')}</td>
+                </tr>`;
+        });
+
+        document.getElementById('lapPendapatanTunai').innerText = `Rp ${totalTunai.toLocaleString('id-ID')}`;
+        document.getElementById('lapPendapatanNonTunai').innerText = `Rp ${totalNonTunai.toLocaleString('id-ID')}`;
+    }
+</script>
+</body>
+</html>

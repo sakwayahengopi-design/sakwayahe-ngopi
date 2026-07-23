@@ -1,0 +1,65 @@
+async function cetakStrukLunas(pesanan) {
+    if (!bluetoothCharacteristic) {
+        alert("Printer Bluetooth belum terhubung!");
+        return;
+    }
+
+    try {
+        let encoder = new TextEncoder();
+        let ESC = '\x1B';
+        let GS = '\x1D';
+        
+        let perintah = '';
+        perintah += ESC + '@'; // Inisialisasi
+        perintah += ESC + 'a' + '\x01'; // Center
+        
+        // KEPALA STRUK: NAMA TOKO (GAYA LOGO TEKS)
+        perintah += ESC + '!' + '\x38'; // Double width & height + bold
+        perintah += "SAKWAYAHE\n";
+        perintah += ESC + '!' + '\x10'; // Medium bold
+        perintah += "NGOPI\n";
+        perintah += ESC + '!' + '\x00'; // Normal
+        perintah += "--------------------------------\n";
+        
+        // ISI TRANSAKSI
+        perintah += ESC + 'a' + '\x00'; // Left
+        perintah += `ID Order : ${pesanan.id}\n`;
+        perintah += `Waktu    : ${pesanan.tanggal}\n`;
+        perintah += `Pemesan  : ${pesanan.nama}\n`;
+        perintah += `Meja     : ${pesanan.meja}\n`;
+        perintah += `Metode   : ${pesanan.metode}\n`;
+        perintah += "--------------------------------\n";
+        perintah += "RINCIAN ITEM:\n";
+        
+        pesanan.items.forEach(item => {
+            let subTotal = item.harga * item.qty;
+            perintah += `- ${item.nama}\n`;
+            perintah += `  ${item.qty}x @${item.harga.toLocaleString('id-ID')} = Rp ${subTotal.toLocaleString('id-ID')}\n`;
+        });
+
+        perintah += "--------------------------------\n";
+        perintah += ESC + '!' + '\x10'; // Bold
+        perintah += `TOTAL TAGIHAN: Rp ${pesanan.total.toLocaleString('id-ID')}\n`;
+        perintah += ESC + '!' + '\x00'; // Normal
+        
+        // STATUS LUNAS
+        perintah += ESC + 'a' + '\x01'; // Center
+        perintah += "--------------------------------\n";
+        perintah += ESC + '!' + '\x20'; // Double height + bold
+        perintah += "** L U N A S **\n";
+        perintah += ESC + '!' + '\x00'; // Normal
+        perintah += "--------------------------------\n";
+        perintah += "Terima Kasih Atas Kunjungan Anda!\n\n\n";
+        perintah += GS + 'V' + '\x41' + '\x03'; // Cut kertas
+
+        let dataArray = encoder.encode(perintah);
+        const maxChunk = 512;
+        for (let i = 0; i < dataArray.length; i += maxChunk) {
+            let chunk = dataArray.slice(i, i + maxChunk);
+            await bluetoothCharacteristic.writeValue(chunk);
+        }
+    } catch (err) {
+        console.error("Gagal cetak:", err);
+        alert("Gagal mencetak: " + err.message);
+    }
+}

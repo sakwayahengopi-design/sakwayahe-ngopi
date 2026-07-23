@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halaman Order - SAKWAYAHE NGOPI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body { background-color: #0a261c; color: #ffffff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar-custom { background-color: #0f382a; border-bottom: 2px solid #1a5944; }
+        .card-menu { background-color: #0f382a; border: 1px solid #1a5944; border-radius: 10px; transition: 0.2s; }
+        .card-menu:hover { border-color: #ffc107; }
+        .menu-img { height: 100px; object-fit: cover; border-top-left-radius: 9px; border-top-right-radius: 9px; background: #fff; }
+        .cart-box { background-color: #0f382a; border: 1px solid #1a5944; border-radius: 12px; }
+        .logo-img { height: 70px; width: auto; object-fit: contain; }
+        .logo-tiket { height: 50px; width: auto; object-fit: contain; }
+        .qris-img { width: 200px; height: 200px; object-fit: contain; background: #fff; padding: 10px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR DENGAN LOGO DI TENGAH DAN ALAMAT -->
+<nav class="navbar navbar-custom navbar-dark py-3 mb-4">
+    <div class="container-fluid justify-content-center text-center px-4">
+        <div>
+            <a class="navbar-brand fw-bold d-flex flex-column align-items-center m-0" href="#">
+                <img src="logo.png" alt="Logo" class="logo-img mb-1" onerror="this.style.display='none'; document.getElementById('fallback-title').style.display='flex';">
+                <span id="fallback-title" class="d-none align-items-center gap-2 fs-4 text-warning">
+                    <i class="fa-solid fa-mug-hot"></i> SAKWAYAHE NGOPI
+                </span>
+            </a>
+            <p class="text-white-50 small mb-0 mt-1"><i class="fa-solid fa-location-dot me-1 text-warning"></i> Jl. Intan No 33 Perum Podosugih Kota Pekalongan</p>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid px-4 mb-5">
+    <div class="row">
+        <!-- DAFTAR MENU -->
+        <div class="col-lg-8 mb-4">
+            <h4 class="fw-bold mb-3"><i class="fa-solid fa-utensils me-2 text-warning"></i> Daftar Menu</h4>
+            <div class="row row-cols-2 row-cols-md-4 g-2" id="list-menu-order">
+                <div class="col-12 text-center py-5">Memuat menu...</div>
+            </div>
+        </div>
+
+        <!-- KERANJANG PESANAN -->
+        <div class="col-lg-4">
+            <div class="card cart-box p-3 sticky-top" style="top: 20px;">
+                <h5 class="fw-bold mb-3 text-warning"><i class="fa-solid fa-receipt me-2"></i> Pesanan Saya</h5>
+                
+                <div class="mb-3">
+                    <label class="form-label small text-white">Nama Pemesan / Pengambilan:</label>
+                    <input type="text" class="form-control bg-dark text-white border-secondary" id="namaPelanggan" placeholder="Nama Anda...">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small text-white">Nomor Meja / Keterangan:</label>
+                    <input type="text" class="form-control bg-dark text-white border-secondary" id="keteranganMeja" placeholder="Contoh: Meja 03 / Takeaway">
+                </div>
+
+                <hr class="border-secondary">
+
+                <div id="keranjang-item-list" class="mb-3" style="max-height: 220px; overflow-y: auto;">
+                    <p class="text-white small text-center my-3">Belum ada item dipilih.</p>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3 pt-2 border-top border-secondary">
+                    <span class="fw-bold text-white">Total Tagihan:</span>
+                    <span class="fs-5 fw-bold text-warning" id="total-tagihan">Rp 0</span>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button class="btn btn-warning fw-bold py-2" onclick="bukaModalPilihPembayaran()">
+                        <i class="fa-solid fa-cash-register me-1"></i> Pilih Pembayaran
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL PILIH PEMBAYARAN -->
+<div class="modal fade" id="modalPilihPembayaran" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white border-secondary p-3">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-wallet me-2 text-warning"></i> Pilih Metode Pembayaran</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <div class="d-grid gap-3">
+                    <button class="btn btn-outline-light btn-lg fw-bold py-3 text-start px-4 d-flex justify-content-between align-items-center" onclick="pilihBayarKasir()">
+                        <span><i class="fa-solid fa-money-bill-wave me-2 text-warning"></i> Bayar di Kasir</span>
+                        <i class="fa-solid fa-chevron-right small"></i>
+                    </button>
+                    <button class="btn btn-outline-light btn-lg fw-bold py-3 text-start px-4 d-flex justify-content-between align-items-center" onclick="bukaModalQRIS()">
+                        <span><i class="fa-solid fa-qrcode me-2 text-warning"></i> Bayar Sekarang (QRIS)</span>
+                        <i class="fa-solid fa-chevron-right small"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SCAN & UPLOAD QRIS -->
+<div class="modal fade" id="modalQRIS" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white border-secondary p-4">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title fw-bold text-warning"><i class="fa-solid fa-qrcode me-2"></i> Pembayaran QRIS</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center py-3">
+                <p class="small text-white-50 mb-2">Silakan scan QRIS di bawah ini untuk melakukan pembayaran:</p>
+                <div class="mb-3">
+                    <img src="qris.png" alt="QRIS Sakwayahe Ngopi" class="qris-img shadow" onerror="this.src='https://via.placeholder.com/200?text=QRIS+Tidak+Ditemukan';">
+                </div>
+                <div class="mb-3 text-start">
+                    <label class="form-label small text-white fw-bold">Upload Bukti Pembayaran (Screenshot/Foto):</label>
+                    <input type="file" class="form-control bg-dark text-white border-secondary form-control-sm" id="fileBuktiTransfer" accept="image/*">
+                </div>
+            </div>
+            <div class="modal-footer border-secondary justify-content-between">
+                <button type="button" class="btn btn-outline-secondary btn-sm text-white" data-bs-dismiss="modal">Kembali</button>
+                <button type="button" class="btn btn-warning btn-sm fw-bold px-4" onclick="prosesSimpanQRIS()">Konfirmasi Pembayaran</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL TIKET -->
+<div class="modal fade" id="modalTiket" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white border-secondary p-4">
+            <div id="areaTiketCetak" class="p-3 bg-dark rounded border border-secondary mb-3 text-center">
+                <div class="mb-2">
+                    <img src="logo.png" alt="Logo Tiket" class="logo-tiket mb-1" onerror="this.style.display='none'; document.getElementById('fallback-tiket-title').style.display='block';">
+                    <h5 id="fallback-tiket-title" class="fw-bold mb-0 text-warning d-none">SAKWAYAHE NGOPI</h5>
+                    <p class="small text-white-50 mb-0">Jl. Intan No 33 Perum Podosugih Kota Pekalongan</p>
+                    <p class="small text-warning fw-bold mb-0 mt-1">--- TIKET BUKTI PESANAN ---</p>
+                </div>
+                <hr class="border-secondary">
+                <div class="mb-3 text-start">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-white">No. Order:</span>
+                        <span class="fw-bold text-warning" id="tiketNoOrder">#SKW-001</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-white">Nama Pemesan:</span>
+                        <span class="fw-bold text-white" id="tiketNama">-</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-white">Meja / Keterangan:</span>
+                        <span class="fw-bold text-white" id="tiketMeja">-</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-white">Metode Pembayaran:</span>
+                        <span class="fw-bold text-white" id="tiketMetode">-</span>
+                    </div>
+                </div>
+                <div class="border-top border-bottom border-secondary py-2 mb-2 small text-white text-start" style="max-height: 120px; overflow-y: auto;" id="tiketItemList"></div>
+                <div class="d-flex justify-content-between align-items-center pt-1">
+                    <span class="fw-bold small text-white">Total Tagihan:</span>
+                    <span class="fs-6 fw-bold text-warning" id="tiketTotal">Rp 0</span>
+                </div>
+            </div>
+            <div class="d-grid gap-2">
+                <button type="button" class="btn btn-success fw-bold" onclick="downloadTiket()">
+                    <i class="fa-solid fa-download me-1"></i> Download Tiket (Simpan Gambar)
+                </button>
+                <button type="button" class="btn btn-outline-light fw-bold" data-bs-dismiss="modal" onclick="resetSelesaiPesanan()">
+                    <i class="fa-solid fa-plus me-1"></i> Selesai / Buat Pesanan Baru
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let daftarMenuDefault = [
+        { id: 1, nama: "Kopi Susu Gula Aren", harga: 15000, gambar: "https://images.unsplash.com/photo-1541167760496-1628856ab772?w=300", stok: "Tersedia" },
+        { id: 2, nama: "Americano Ice", harga: 12000, gambar: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=300", stok: "Tersedia" },
+        { id: 3, nama: "Manual Brew V60", harga: 18000, gambar: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=300", stok: "Tersedia" }
+    ];
+    let keranjang = [];
+    let modalPilihPembayaranInstance, modalQRISInstance, modalTiketInstance;
+
+    document.addEventListener("DOMContentLoaded", function() {
+        modalPilihPembayaranInstance = new bootstrap.Modal(document.getElementById('modalPilihPembayaran'));
+        modalQRISInstance = new bootstrap.Modal(document.getElementById('modalQRIS'));
+        modalTiketInstance = new bootstrap.Modal(document.getElementById('modalTiket'));
+        renderMenuOrder();
+    });
+
+    function renderMenuOrder() {
+        let savedMenu = localStorage.getItem('daftar_menu_sakwayahe');
+        let daftarMenuOrder = savedMenu ? JSON.parse(savedMenu) : daftarMenuDefault;
+        
+        if (!savedMenu) {
+            localStorage.setItem('daftar_menu_sakwayahe', JSON.stringify(daftarMenuDefault));
+        }
+
+        const container = document.getElementById('list-menu-order');
+        container.innerHTML = '';
+        
+        if (daftarMenuOrder.length === 0) {
+            container.innerHTML = `<div class="col-12 text-center py-5 text-white-50">Belum ada menu tersedia.</div>`;
+            return;
+        }
+
+        daftarMenuOrder.forEach(menu => {
+            // Mendukung properti 'gambar' atau 'img' dari dashboard
+            let imgMenu = menu.gambar || menu.img || 'https://via.placeholder.com/300';
+            let isTersedia = (menu.stok !== 'Habis'); // Jika status stok tidak "Habis", anggap tersedia
+
+            let tombolAksi = isTersedia 
+                ? `<button class="mt-auto btn btn-sm btn-warning fw-bold w-100 py-1" style="font-size: 12px;" onclick="tambahKeKeranjang(${menu.id})"><i class="fa-solid fa-plus me-1"></i> Pilih</button>`
+                : `<button class="mt-auto btn btn-sm btn-secondary w-100 py-1" style="font-size: 12px;" disabled>Habis</button>`;
+
+            let badgeStok = !isTersedia ? `<span class="badge bg-danger position-absolute top-0 end-0 m-1" style="font-size: 9px;">Habis</span>` : '';
+
+            container.innerHTML += `
+                <div class="col">
+                    <div class="card card-menu h-100 text-white shadow-sm position-relative">
+                        ${badgeStok}
+                        <img src="${imgMenu}" class="menu-img" alt="${menu.nama}" onerror="this.src='https://via.placeholder.com/300';">
+                        <div class="card-body d-flex flex-column p-2">
+                            <h6 class="fw-bold mb-1" style="font-size: 13px; line-height: 1.2;">${menu.nama}</h6>
+                            <span class="text-warning small mb-2" style="font-size: 12px;">Rp ${Number(menu.harga).toLocaleString('id-ID')}</span>
+                            ${tombolAksi}
+                        </div>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function tambahKeKeranjang(id) {
+        let savedMenu = localStorage.getItem('daftar_menu_sakwayahe');
+        let daftarMenuOrder = savedMenu ? JSON.parse(savedMenu) : daftarMenuDefault;
+        
+        const menu = daftarMenuOrder.find(m => m.id === id);
+        if (!menu) return;
+
+        let itemAda = keranjang.find(item => item.id === id);
+        if (itemAda) {
+            itemAda.qty += 1;
+        } else {
+            keranjang.push({ id: menu.id, nama: menu.nama, harga: menu.harga, qty: 1 });
+        }
+        renderKeranjang();
+    }
+
+    function ubahQty(id, jumlah) {
+        let item = keranjang.find(i => i.id === id);
+        if (item) {
+            item.qty += jumlah;
+            if (item.qty <= 0) keranjang = keranjang.filter(i => i.id !== id);
+        }
+        renderKeranjang();
+    }
+
+    function renderKeranjang() {
+        const listContainer = document.getElementById('keranjang-item-list');
+        listContainer.innerHTML = '';
+        if (keranjang.length === 0) {
+            listContainer.innerHTML = `<p class="text-white small text-center my-3">Belum ada item dipilih.</p>`;
+            document.getElementById('total-tagihan').innerText = 'Rp 0';
+            return;
+        }
+
+        let total = 0;
+        keranjang.forEach(item => {
+            let subtotal = item.harga * item.qty;
+            total += subtotal;
+            listContainer.innerHTML += `
+                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary small">
+                    <div>
+                        <div class="fw-bold text-white">${item.nama}</div>
+                        <div class="text-warning">Rp ${item.harga.toLocaleString('id-ID')} x ${item.qty}</div>
+                    </div>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-secondary text-white px-2" onclick="ubahQty(${item.id}, -1)">-</button>
+                        <button class="btn btn-outline-secondary text-white px-2" onclick="ubahQty(${item.id}, 1)">+</button>
+                    </div>
+                </div>`;
+        });
+        document.getElementById('total-tagihan').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+    }
+
+    function bukaModalPilihPembayaran() {
+        if (keranjang.length === 0) {
+            alert('Pilih minimal 1 menu pesanan terlebih dahulu!');
+            return;
+        }
+        if (!document.getElementById('namaPelanggan').value.trim()) {
+            alert('Harap isi Nama Pemesan terlebih dahulu!');
+            document.getElementById('namaPelanggan').focus();
+            return;
+        }
+        modalPilihPembayaranInstance.show();
+    }
+
+    function pilihBayarKasir() {
+        modalPilihPembayaranInstance.hide();
+        simpanDanTampilkan("Bayar di Kasir (Cash)", null);
+    }
+
+    function bukaModalQRIS() {
+        modalPilihPembayaranInstance.hide();
+        document.getElementById('fileBuktiTransfer').value = '';
+        modalQRISInstance.show();
+    }
+
+    function prosesSimpanQRIS() {
+        const fileInput = document.getElementById('fileBuktiTransfer');
+        if (fileInput.files.length === 0) {
+            alert('Harap upload bukti pembayaran QRIS terlebih dahulu!');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const buktiBase64 = e.target.result;
+            modalQRISInstance.hide();
+            simpanDanTampilkan("QRIS (Lunas)", buktiBase64);
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+    }
+
+    function simpanDanTampilkan(metode, buktiBayar) {
+        const nama = document.getElementById('namaPelanggan').value;
+        const meja = document.getElementById('keteranganMeja').value || 'Takeaway';
+        let total = keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
+        
+        const pesananBaru = {
+            id: '#SKW-' + Math.floor(100 + Math.random() * 900),
+            nama: nama,
+            meja: meja,
+            metode: metode,
+            bukti: buktiBayar || null,
+            items: [...keranjang],
+            total: total,
+            tanggal: new Date().toLocaleString('id-ID')
+        };
+
+        let riwayat = JSON.parse(localStorage.getItem('riwayat_pesanan_sakwayahe')) || [];
+        riwayat.unshift(pesananBaru);
+        localStorage.setItem('riwayat_pesanan_sakwayahe', JSON.stringify(riwayat));
+
+        document.getElementById('tiketNoOrder').innerText = pesananBaru.id;
+        document.getElementById('tiketNama').innerText = nama;
+        document.getElementById('tiketMeja').innerText = meja;
+        document.getElementById('tiketMetode').innerText = metode;
+        
+        let itemHtml = '';
+        keranjang.forEach(item => {
+            itemHtml += `<div class="d-flex justify-content-between mb-1 text-white"><span>${item.nama} x${item.qty}</span><span>Rp ${(item.harga * item.qty).toLocaleString('id-ID')}</span></div>`;
+        });
+        document.getElementById('tiketItemList').innerHTML = itemHtml;
+        document.getElementById('tiketTotal').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+
+        modalTiketInstance.show();
+    }
+
+    function downloadTiket() {
+        const elementTiket = document.getElementById('areaTiketCetak');
+        html2canvas(elementTiket, { 
+            scale: 2, 
+            backgroundColor: '#0a261c',
+            useCORS: true,
+            allowTaint: true
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'Tiket-Pesanan-' + document.getElementById('tiketNoOrder').innerText + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }).catch(err => {
+            console.error("Gagal mendownload tiket:", err);
+            alert("Gagal mendownload tiket. Pastikan Anda membuka file melalui web server lokal (Live Server) atau browser mendukung.");
+        });
+    }
+
+    function resetSelesaiPesanan() {
+        keranjang = [];
+        document.getElementById('namaPelanggan').value = '';
+        document.getElementById('keteranganMeja').value = '';
+        renderKeranjang();
+    }
+</script>
+</body>
+</html>
